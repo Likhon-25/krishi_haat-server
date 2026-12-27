@@ -1,20 +1,12 @@
-import { MongoClient } from 'mongodb';
-import 'dotenv/config'
-const client = new MongoClient(`mongodb://${process.env.DB_USER}:${process.env.DB_PASSWORD}@ac-yxqvwfs-shard-00-00.wwsee86.mongodb.net:27017,ac-yxqvwfs-shard-00-01.wwsee86.mongodb.net:27017,ac-yxqvwfs-shard-00-02.wwsee86.mongodb.net:27017/?ssl=true&replicaSet=atlas-11iv20-shard-0&authSource=admin`);
+import 'dotenv/config';
+import mongoose from 'mongoose';
 
 export async function connectToMongoDB() {
   try {
-    await client.connect();
-    console.log("You successfully connected to MongoDB!");
-    return client;
+    await mongoose.connect(`mongodb://${process.env.DB_USER}:${process.env.DB_PASSWORD}@ac-yxqvwfs-shard-00-00.wwsee86.mongodb.net:27017,ac-yxqvwfs-shard-00-01.wwsee86.mongodb.net:27017,ac-yxqvwfs-shard-00-02.wwsee86.mongodb.net:27017/KrishiHaatDB?ssl=true&replicaSet=atlas-11iv20-shard-0&authSource=admin`);
+    console.log('You successfully connected to MongoDB!');
   } catch (err) {
-    console.dir(err);
+    console.error('Failed to connect to MongoDB:', (err as Error).message);
+    process.exit(1);
   }
-}
-
-export const db = client.db('KrishiHaatDB');
-
-// Call this only when your application terminates
-export async function disconnectFromMongoDB() {
-  await client.close();
 }
