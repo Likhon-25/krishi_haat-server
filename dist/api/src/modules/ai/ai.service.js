@@ -18,9 +18,10 @@ function getGeminiApiKey() {
 async function callGemini(systemInstruction, userPrompt) {
     const apiKey = getGeminiApiKey();
     const models = [
+        'gemini-3-flash-preview',
+        'gemini-flash-lite-latest',
+        'gemini-3.1-flash-lite-preview',
         'gemini-2.5-flash',
-        'gemini-2.5-flash-lite',
-        'gemini-flash-latest',
     ];
     let lastError = null;
     for (const model of models) {
