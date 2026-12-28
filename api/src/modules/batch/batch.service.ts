@@ -1,5 +1,6 @@
 import type { Types } from 'mongoose';
 import Batch from './batch.model.ts';
+import Order from '../order/order.model.ts';
 
 type BatchData = {
   cropId: Types.ObjectId | string;
@@ -100,4 +101,14 @@ export async function updateBatchStatus(
     { status },
     { new: true },
   ).where('_id', id);
+}
+
+export async function getOrdersForBatch(batchId: string, operatorEmail: string) {
+  const batch = await Batch.findById(batchId);
+
+  if (!batch || batch.operatorEmail !== operatorEmail) {
+    return null;
+  }
+
+  return Order.find({ batchId });
 }

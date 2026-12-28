@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import {
   createBatch,
   getBatchById,
+  getOrdersForBatch,
   listOpenBatches,
   updateBatch,
   updateBatchStatus,
@@ -51,4 +52,17 @@ export async function updateBatchStatusHandler(req: Request, res: Response) {
   }
 
   res.status(200).json(batch);
+}
+
+export async function getBatchOrdersHandler(req: Request, res: Response) {
+  const id = req.params.id as string;
+  const operatorEmail = res.locals.email as string;
+  const orders = await getOrdersForBatch(id, operatorEmail);
+
+  if (!orders) {
+    res.status(404).json({ message: 'Batch not found' });
+    return;
+  }
+
+  res.status(200).json(orders);
 }

@@ -1,8 +1,12 @@
+import 'dotenv/config';
 import type { NextFunction, Request, Response } from 'express';
-import jwt from 'jsonwebtoken';
-import type { JwtPayload } from 'jsonwebtoken';
+import { createRemoteJWKSet, jwtVerify } from 'jose';
 
-export function verifyToken(req: Request, res: Response, next: NextFunction) {
+const JWKS = createRemoteJWKSet(
+  new URL(process.env.BETTER_AUTH_URL + '/api/auth/jwks'),
+);
+
+export async function verifyToken(req: Request, res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -13,9 +17,12 @@ export function verifyToken(req: Request, res: Response, next: NextFunction) {
   const token = authHeader.slice('Bearer '.length);
 
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET as string) as JwtPayload;
+    const { payload } = await jwtVerify(token, JWKS, {
+      issuer: process.env.BETTER_AUTH_URL,
+      audience: process.env.BETTER_AUTH_URL,
+    });
 
-    res.locals.email = payload.email;
+    res.locals.email = payload.email as string;
     next();
   } catch {
     res.status(401).json({ message: 'Invalid token' });
