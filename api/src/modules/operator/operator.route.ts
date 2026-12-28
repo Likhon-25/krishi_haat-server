@@ -1,10 +1,15 @@
 import express from 'express';
 import { verifyToken } from '../../middlewares/verifyToken.ts';
-import { verifyOperator } from '../../middlewares/verifyOperator.ts';
+import { verifyRole } from '../../middlewares/verifyRole.ts';
 import { getOperatorStatsHandler } from './operator.controller.ts';
 
 const operatorRouter = express.Router();
 
-operatorRouter.get('/stats', verifyToken, verifyOperator, getOperatorStatsHandler);
+operatorRouter.get(
+  '/stats',
+  verifyToken,
+  verifyRole('operator'),
+  getOperatorStatsHandler,
+);
 
 export default operatorRouter;

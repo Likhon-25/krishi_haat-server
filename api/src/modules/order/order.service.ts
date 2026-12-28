@@ -14,7 +14,7 @@ type CreateOrderInput = {
 };
 
 export function getOrdersByBuyer(email: string) {
-  return Order.find({ buyerEmail: email });
+  return Order.find({ buyerEmail: email }).sort({ createdAt: -1 });
 }
 
 export function getOrderById(id: string) {

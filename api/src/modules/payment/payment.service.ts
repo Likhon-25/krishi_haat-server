@@ -1,36 +1,17 @@
-import 'dotenv/config';
-import type { Types } from 'mongoose';
-import Stripe from 'stripe';
+import type { Request, Response } from 'express';
+import Payment from './payment.model.ts';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string);
+export async function getPaymentsByBuyer(_req: Request, res: Response) {
+  const email = res.locals.email as string | undefined;
 
-type CheckoutOrder = {
-  _id: Types.ObjectId | string;
-  totalAmount: number;
-  batchTitle: string;
-};
+  if (!email) {
+    res.status(401).json({ message: 'Unauthorized' });
+    return;
+  }
 
-export async function createCheckoutSession(order: CheckoutOrder) {
-  const session = await stripe.checkout.sessions.create({
-    mode: 'payment',
-    line_items: [
-      {
-        price_data: {
-          currency: 'bdt',
-          unit_amount: order.totalAmount * 100,
-          product_data: {
-            name: order.batchTitle,
-          },
-        },
-        quantity: 1,
-      },
-    ],
-    success_url: `${process.env.CLIENT_URL}/payment/success`,
-    cancel_url: `${process.env.CLIENT_URL}/payment/cancel`,
-    metadata: {
-      orderId: order._id.toString(),
-    },
-  });
+  const payments = await Payment.find({ buyerEmail: email })
+    .sort({ createdAt: -1 })
+    .lean();
 
-  return session.url;
+  res.status(200).json(payments);
 }

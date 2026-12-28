@@ -1,2 +1,5 @@
 import app from './app.js';
-app.listen(5000);
+import { connectToMongoDB } from './config/db.js';
+app.listen(5000, () => {
+    connectToMongoDB();
+});

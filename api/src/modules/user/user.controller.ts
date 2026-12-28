@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { findUserByEmail, updateUserProfile } from './user.service.ts';
+import { findUserByEmail, updateUserProfile, getUserStats } from './user.service.ts';
 
 export async function getMyProfile(req: Request, res: Response) {
   const email = res.locals.email as string | undefined;
@@ -17,6 +17,12 @@ export async function getMyProfile(req: Request, res: Response) {
   }
 
   res.status(200).json(user);
+}
+
+export async function getUserStatsHandler(req: Request, res: Response) {
+  const buyerEmail = res.locals.email as string;
+  const stats = await getUserStats(buyerEmail);
+  res.status(200).json(stats);
 }
 
 export async function updateMyProfile(req: Request, res: Response) {

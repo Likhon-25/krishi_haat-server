@@ -1,27 +1,28 @@
 import express from 'express';
 import { verifyToken } from '../../middlewares/verifyToken.ts';
 import { verifyOperator } from '../../middlewares/verifyOperator.ts';
-import Batch from './batch.model.ts';
 import {
   createBatchHandler,
+  deleteBatchHandler,
   getBatch,
   getBatchOrdersHandler,
+  getMyBatchesHandler,
   listBatches,
   updateBatchHandler,
   updateBatchStatusHandler,
+  uploadBatchImageHandler,
 } from './batch.controller.ts';
 
 const batchRouter = express.Router();
 
 batchRouter.get('/', listBatches);
-batchRouter.get(
-  '/my',
+batchRouter.get('/my', verifyToken, verifyOperator, getMyBatchesHandler);
+batchRouter.post(
+  '/upload',
   verifyToken,
   verifyOperator,
-  async (req, res) => {
-    const batches = await Batch.find({ operatorEmail: res.locals.email });
-    res.status(200).json(batches);
-  },
+  express.raw({ type: 'image/*', limit: '8mb' }),
+  uploadBatchImageHandler,
 );
 batchRouter.get('/:id', getBatch);
 batchRouter.get(
@@ -32,6 +33,7 @@ batchRouter.get(
 );
 batchRouter.post('/', verifyToken, verifyOperator, createBatchHandler);
 batchRouter.patch('/:id', verifyToken, verifyOperator, updateBatchHandler);
+batchRouter.delete('/:id', verifyToken, verifyOperator, deleteBatchHandler);
 batchRouter.patch(
   '/:id/status',
   verifyToken,

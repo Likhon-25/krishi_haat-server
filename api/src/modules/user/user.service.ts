@@ -1,4 +1,5 @@
 import User from './user.model.ts';
+import Order from '../order/order.model.ts';
 
 export function findUserByEmail(email: string) {
   return User.findOne({ email });
@@ -22,4 +23,50 @@ export function updateUserProfile(
     { name, phone, district, address, farmName, image },
     { new: true },
   );
+}
+
+export async function getUserStats(buyerEmail: string) {
+  const orderResults = await Order.aggregate([
+    { $match: { buyerEmail } },
+    {
+      $group: {
+        _id: null,
+        totalOrders: { $sum: 1 },
+        totalPurchases: {
+          $sum: {
+            $cond: [{ $eq: ['$paymentStatus', 'paid'] }, 1, 0],
+          },
+        },
+        activeOrders: {
+          $sum: {
+            $cond: [
+              { $in: ['$status', ['confirmed', 'dispatched']] },
+              1,
+              0,
+            ],
+          },
+        },
+        totalKgPurchased: {
+          $sum: {
+            $cond: [{ $eq: ['$paymentStatus', 'paid'] }, '$quantityKg', 0],
+          },
+        },
+        totalSpent: {
+          $sum: {
+            $cond: [{ $eq: ['$paymentStatus', 'paid'] }, '$totalAmount', 0],
+          },
+        },
+      },
+    },
+  ]);
+
+  const stats = orderResults[0];
+
+  return {
+    totalOrders: stats?.totalOrders ?? 0,
+    totalPurchases: stats?.totalPurchases ?? 0,
+    activeOrders: stats?.activeOrders ?? 0,
+    totalKgPurchased: stats?.totalKgPurchased ?? 0,
+    totalSpent: stats?.totalSpent ?? 0,
+  };
 }
