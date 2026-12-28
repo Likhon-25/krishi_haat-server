@@ -362,6 +362,7 @@ const ALLOWED_SORTS: Record<string, Record<string, 1 | -1>> = {
   price_asc: { pricePerKg: 1, createdAt: -1 },
   price_desc: { pricePerKg: -1, createdAt: -1 },
   harvest_asc: { harvestDate: 1, createdAt: -1 },
+  latest: { createdAt: -1 },
 };
 
 export async function listOpenBatches(

@@ -179,13 +179,17 @@ paymentRouter.post(
       }
 
       const updatedBatch = await Batch.findOneAndUpdate(
-        { _id: order.batchId, availableKg: { $gte: order.quantityKg } },
+        {
+          _id: order.batchId,
+          status: 'open',
+          availableKg: { $gte: order.quantityKg },
+        },
         { $inc: { availableKg: -order.quantityKg } },
         { new: true },
       );
 
       order.paymentStatus = updatedBatch ? 'paid' : 'refund_pending';
-      order.status = updatedBatch ? 'confirmed' : 'failed';
+      order.status = updatedBatch ? 'confirmed' : 'cancelled';
       await order.save();
 
       const valId =

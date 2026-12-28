@@ -133,9 +133,13 @@ paymentRouter.post('/verify', verifyToken, verifyRole('user'), async (req, res) 
             res.status(400).json({ message: 'Payment has not been completed yet' });
             return;
         }
-        const updatedBatch = await Batch.findOneAndUpdate({ _id: order.batchId, availableKg: { $gte: order.quantityKg } }, { $inc: { availableKg: -order.quantityKg } }, { new: true });
+        const updatedBatch = await Batch.findOneAndUpdate({
+            _id: order.batchId,
+            status: 'open',
+            availableKg: { $gte: order.quantityKg },
+        }, { $inc: { availableKg: -order.quantityKg } }, { new: true });
         order.paymentStatus = updatedBatch ? 'paid' : 'refund_pending';
-        order.status = updatedBatch ? 'confirmed' : 'failed';
+        order.status = updatedBatch ? 'confirmed' : 'cancelled';
         await order.save();
         const valId = typeof session.payment_intent === 'string'
             ? session.payment_intent

@@ -74,11 +74,21 @@ export async function getMyOrders(req, res) {
     res.status(200).json(orders);
 }
 export async function getOrder(req, res) {
-    const id = req.params.id;
-    const order = await getOrderById(id);
-    if (!order) {
-        res.status(404).json({ message: 'Order not found' });
+    const email = res.locals.email;
+    if (!email) {
+        res.status(401).json({ message: 'Unauthorized' });
         return;
     }
-    res.status(200).json(order);
+    const id = req.params.id;
+    try {
+        const order = await getOrderById(id);
+        if (!order || order.buyerEmail !== email) {
+            res.status(404).json({ message: 'Order not found' });
+            return;
+        }
+        res.status(200).json(order);
+    }
+    catch {
+        res.status(404).json({ message: 'Order not found' });
+    }
 }
