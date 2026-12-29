@@ -7,6 +7,6 @@ export async function connectToMongoDB() {
     console.log('You successfully connected to MongoDB!');
   } catch (err) {
     console.error('Failed to connect to MongoDB:', (err as Error).message);
-    process.exit(1);
+    throw err;
   }
 }
