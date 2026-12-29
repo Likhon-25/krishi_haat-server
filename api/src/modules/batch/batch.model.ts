@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { CROP_CATEGORIES } from '../crop/crop.constants.ts';
 
 const batchSchema = new mongoose.Schema({
   cropId: { type: mongoose.Schema.Types.ObjectId, ref: 'Crop', required: true },
@@ -6,20 +7,7 @@ const batchSchema = new mongoose.Schema({
   category: {
     type: String,
     required: true,
-    enum: [
-      'Vegetables',
-      'Fruits',
-      'Rice & Paddy',
-      'Pulses',
-      'Spices',
-      'Oilseeds',
-      'Cereals & Grains',
-      'Flowers',
-      'Herbs',
-      'Nuts',
-      'Sugar Crops',
-      'Other Crops',
-    ],
+    enum: CROP_CATEGORIES,
   },
   title: { type: String, required: true },
   description: { type: String },

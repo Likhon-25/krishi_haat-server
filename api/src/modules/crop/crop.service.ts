@@ -1,21 +1,10 @@
 import Batch from '../batch/batch.model.ts';
 import Crop from './crop.model.ts';
+import { CROP_CATEGORIES, type CropCategory } from './crop.constants.ts';
 
 type CropData = {
   name: string;
-  category:
-    | 'Vegetables'
-    | 'Fruits'
-    | 'Rice & Paddy'
-    | 'Pulses'
-    | 'Spices'
-    | 'Oilseeds'
-    | 'Cereals & Grains'
-    | 'Flowers'
-    | 'Herbs'
-    | 'Nuts'
-    | 'Sugar Crops'
-    | 'Other Crops';
+  category: CropCategory;
   image?: string;
   season?: string;
   description?: string;
@@ -39,17 +28,27 @@ export function updateCrop(id: string, data: Partial<CropData>) {
 }
 
 export async function deleteCrop(id: string) {
+  const crop = await Crop.findById(id);
+
+  if (!crop) {
+    return { deleted: false, message: 'Crop not found' };
+  }
+
+  // The crop entries are the fixed category list; they cannot be removed.
+  if ((CROP_CATEGORIES as readonly string[]).includes(crop.name)) {
+    return {
+      deleted: false,
+      message: 'Crop categories cannot be deleted. Deactivate it instead.',
+    };
+  }
+
   const batch = await Batch.exists({ cropId: id });
 
   if (batch) {
     return { deleted: false, message: 'Crop is used by existing batches' };
   }
 
-  const crop = await Crop.findByIdAndDelete(id);
-
-  if (!crop) {
-    return { deleted: false, message: 'Crop not found' };
-  }
+  await Crop.findByIdAndDelete(id);
 
   return { deleted: true, crop };
 }

@@ -1,24 +1,12 @@
 import mongoose from 'mongoose';
+import { CROP_CATEGORIES } from './crop.constants.ts';
 
 const cropSchema = new mongoose.Schema({
   name: { type: String, required: true, unique: true },
   category: {
     type: String,
     required: true,
-    enum: [
-      'Vegetables',
-      'Fruits',
-      'Rice & Paddy',
-      'Pulses',
-      'Spices',
-      'Oilseeds',
-      'Cereals & Grains',
-      'Flowers',
-      'Herbs',
-      'Nuts',
-      'Sugar Crops',
-      'Other Crops',
-    ],
+    enum: CROP_CATEGORIES,
   },
   image: { type: String },
   season: { type: String },

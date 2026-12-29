@@ -1,5 +1,6 @@
 import Batch from './batch.model.ts';
 import Crop from '../crop/crop.model.ts';
+import { isCropCategory } from '../crop/crop.constants.ts';
 import Order from '../order/order.model.ts';
 import User from '../user/user.model.ts';
 
@@ -157,6 +158,13 @@ export async function createBatch(data: CreateBatchData) {
 
   if (!crop) {
     throw new BatchValidationError('Selected crop was not found');
+  }
+
+  // Only the fixed category entries are valid; product names belong in the title.
+  if (!isCropCategory(crop.name) || crop.name !== crop.category) {
+    throw new BatchValidationError(
+      'Selected crop is invalid. Choose one of the crop categories instead.',
+    );
   }
 
   if (crop.isActive === false) {
@@ -388,6 +396,10 @@ export async function updateBatchByOperator(
     }
 
     if (!crop) {
+      return { error: 'invalid_crop' as const };
+    }
+
+    if (!isCropCategory(crop.name) || crop.name !== crop.category) {
       return { error: 'invalid_crop' as const };
     }
 

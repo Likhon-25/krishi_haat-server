@@ -16,6 +16,7 @@ import adminRouter from './modules/admin/admin.route.ts';
 import operatorRouter from './modules/operator/operator.route.ts';
 import paymentRouter from './modules/payment/payment.route.ts';
 import aiRouter from './modules/ai/ai.route.ts';
+import statsRouter from './modules/stats/stats.route.ts';
 
 const require = createRequire(import.meta.url);
 const cors = require('cors') as (options: {
@@ -48,6 +49,7 @@ app.use('/api/admin', adminRouter);
 app.use('/api/operator', operatorRouter);
 app.use('/api/payments', paymentRouter);
 app.use('/api/ai', aiRouter);
+app.use('/api/stats', statsRouter);
 
 app.use(
   (
