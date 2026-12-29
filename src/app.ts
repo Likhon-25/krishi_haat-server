@@ -30,7 +30,7 @@ app.use(
   cors({ origin: [process.env.CLIENT_URL as string], credentials: true }),
 );
 const uploadsRoot = path.resolve(
-  fileURLToPath(new URL('../../uploads', import.meta.url)),
+  fileURLToPath(new URL('../uploads', import.meta.url)),
 );
 
 app.use(express.json());

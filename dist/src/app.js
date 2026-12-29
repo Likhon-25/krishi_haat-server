@@ -15,7 +15,7 @@ const require = createRequire(import.meta.url);
 const cors = require('cors');
 const app = express();
 app.use(cors({ origin: [process.env.CLIENT_URL], credentials: true }));
-const uploadsRoot = path.resolve(fileURLToPath(new URL('../../uploads', import.meta.url)));
+const uploadsRoot = path.resolve(fileURLToPath(new URL('../uploads', import.meta.url)));
 app.use(express.json());
 app.use('/uploads', express.static(uploadsRoot, {
     fallthrough: true,

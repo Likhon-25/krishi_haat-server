@@ -1,7 +1,7 @@
 import express from 'express';
 import mongoose from 'mongoose';
-import app from './api/src/app.ts';
-import { connectToMongoDB } from './api/src/config/db.ts';
+import app from './src/app.ts';
+import { connectToMongoDB } from './src/config/db.ts';
 
 // Vercel detects Express apps from a root `server.ts` entry that imports
 // `express` and default-exports the app. This wrapper keeps the existing

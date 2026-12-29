@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 import { BatchValidationError, createBatch, deleteBatchByOperator, getBatchById, getBatchByOperator, getOrdersForBatch, listBatchesByOperator, listOpenBatches, updateBatchByOperator, updateBatchStatusByOperator, } from './batch.service.js';
-const uploadsDir = path.resolve(fileURLToPath(new URL('../../../../uploads/batches', import.meta.url)));
+const uploadsDir = path.resolve(fileURLToPath(new URL('../../../uploads/batches', import.meta.url)));
 const imageExtensions = {
     'image/jpeg': '.jpg',
     'image/png': '.png',

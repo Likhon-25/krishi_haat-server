@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
-import { connectToMongoDB } from '../api/src/config/db.ts';
-import Crop from '../api/src/modules/crop/crop.model.ts';
+import { connectToMongoDB } from '../src/config/db.ts';
+import Crop from '../src/modules/crop/crop.model.ts';
 
 // The crop dropdown lists these categories directly (flat list, no sub-crops).
 const crops = [

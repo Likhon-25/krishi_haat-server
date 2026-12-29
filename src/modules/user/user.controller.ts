@@ -6,7 +6,7 @@ import type { Request, Response } from 'express';
 import { findUserByEmail, updateUserProfile, getUserStats } from './user.service.ts';
 
 const profileUploadsDir = path.resolve(
-  fileURLToPath(new URL('../../../../uploads/profiles', import.meta.url)),
+  fileURLToPath(new URL('../../../uploads/profiles', import.meta.url)),
 );
 
 const imageExtensions: Record<string, string> = {

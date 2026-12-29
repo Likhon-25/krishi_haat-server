@@ -20,7 +20,7 @@ import {
 } from './batch.service.ts';
 
 const uploadsDir = path.resolve(
-  fileURLToPath(new URL('../../../../uploads/batches', import.meta.url)),
+  fileURLToPath(new URL('../../../uploads/batches', import.meta.url)),
 );
 
 const imageExtensions: Record<string, string> = {

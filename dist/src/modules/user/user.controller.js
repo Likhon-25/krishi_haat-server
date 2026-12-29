@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findUserByEmail, updateUserProfile, getUserStats } from './user.service.js';
-const profileUploadsDir = path.resolve(fileURLToPath(new URL('../../../../uploads/profiles', import.meta.url)));
+const profileUploadsDir = path.resolve(fileURLToPath(new URL('../../../uploads/profiles', import.meta.url)));
 const imageExtensions = {
     'image/jpeg': '.jpg',
     'image/png': '.png',
