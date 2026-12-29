@@ -1,9 +1,8 @@
-import { randomUUID } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Request, Response } from 'express';
 import mongoose from 'mongoose';
+import { storeUploadedImage } from '../../config/uploadImage.ts';
 import {
   BatchValidationError,
   createBatch,
@@ -50,15 +49,21 @@ export async function uploadBatchImageHandler(req: Request, res: Response) {
   }
 
   try {
-    await mkdir(uploadsDir, { recursive: true });
-    const filename = `${randomUUID()}${extension}`;
-    await writeFile(path.join(uploadsDir, filename), req.body);
-
-    const imageUrl = `${req.protocol}://${req.get('host')}/uploads/batches/${filename}`;
+    const imageUrl = await storeUploadedImage({
+      buffer: req.body,
+      contentType,
+      extension,
+      localDir: uploadsDir,
+      publicPrefix: '/uploads/batches',
+      req,
+    });
     res.status(201).json({ image: imageUrl });
   } catch (error) {
     console.error('Upload batch image failed:', error);
-    res.status(500).json({ message: 'Failed to upload image' });
+    res.status(500).json({
+      message:
+        error instanceof Error ? error.message : 'Failed to upload image',
+    });
   }
 }
 

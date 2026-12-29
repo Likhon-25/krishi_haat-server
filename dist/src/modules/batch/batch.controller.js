@@ -1,8 +1,7 @@
-import { randomUUID } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
+import { storeUploadedImage } from '../../config/uploadImage.js';
 import { BatchValidationError, createBatch, deleteBatchByOperator, getBatchById, getBatchByOperator, getOrdersForBatch, listBatchesByOperator, listOpenBatches, updateBatchByOperator, updateBatchStatusByOperator, } from './batch.service.js';
 const uploadsDir = path.resolve(fileURLToPath(new URL('../../../uploads/batches', import.meta.url)));
 const imageExtensions = {
@@ -28,15 +27,21 @@ export async function uploadBatchImageHandler(req, res) {
         return;
     }
     try {
-        await mkdir(uploadsDir, { recursive: true });
-        const filename = `${randomUUID()}${extension}`;
-        await writeFile(path.join(uploadsDir, filename), req.body);
-        const imageUrl = `${req.protocol}://${req.get('host')}/uploads/batches/${filename}`;
+        const imageUrl = await storeUploadedImage({
+            buffer: req.body,
+            contentType,
+            extension,
+            localDir: uploadsDir,
+            publicPrefix: '/uploads/batches',
+            req,
+        });
         res.status(201).json({ image: imageUrl });
     }
     catch (error) {
         console.error('Upload batch image failed:', error);
-        res.status(500).json({ message: 'Failed to upload image' });
+        res.status(500).json({
+            message: error instanceof Error ? error.message : 'Failed to upload image',
+        });
     }
 }
 function getQueryString(value) {

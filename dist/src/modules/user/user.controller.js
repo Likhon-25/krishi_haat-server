@@ -1,7 +1,6 @@
-import { randomUUID } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { storeUploadedImage } from '../../config/uploadImage.js';
 import { findUserByEmail, updateUserProfile, getUserStats } from './user.service.js';
 const profileUploadsDir = path.resolve(fileURLToPath(new URL('../../../uploads/profiles', import.meta.url)));
 const imageExtensions = {
@@ -27,15 +26,21 @@ export async function uploadProfileImageHandler(req, res) {
         return;
     }
     try {
-        await mkdir(profileUploadsDir, { recursive: true });
-        const filename = `${randomUUID()}${extension}`;
-        await writeFile(path.join(profileUploadsDir, filename), req.body);
-        const imageUrl = `${req.protocol}://${req.get('host')}/uploads/profiles/${filename}`;
+        const imageUrl = await storeUploadedImage({
+            buffer: req.body,
+            contentType,
+            extension,
+            localDir: profileUploadsDir,
+            publicPrefix: '/uploads/profiles',
+            req,
+        });
         res.status(201).json({ image: imageUrl });
     }
     catch (error) {
         console.error('Upload profile image failed:', error);
-        res.status(500).json({ message: 'Failed to upload image' });
+        res.status(500).json({
+            message: error instanceof Error ? error.message : 'Failed to upload image',
+        });
     }
 }
 export async function getMyProfile(req, res) {
