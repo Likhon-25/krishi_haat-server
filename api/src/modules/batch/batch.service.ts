@@ -115,7 +115,8 @@ export async function listOpenBatches(
   const skip = (page - 1) * limit;
 
   const [batches, total] = await Promise.all([
-    Batch.find(filter).sort(sort).skip(skip).limit(limit),
+    // Public listing: never expose the operator's email address.
+    Batch.find(filter).select('-operatorEmail').sort(sort).skip(skip).limit(limit),
     Batch.countDocuments(filter),
   ]);
 
@@ -138,8 +139,9 @@ export function getBatchByOperator(id: string, operatorEmail: string) {
   return Batch.findOne({ _id: id, operatorEmail });
 }
 
+// Public batch details: omit the operator's email address (PII).
 export async function getBatchById(id: string) {
-  return Batch.findById(id);
+  return Batch.findById(id).select('-operatorEmail');
 }
 
 export async function createBatch(data: CreateBatchData) {
