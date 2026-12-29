@@ -2,42 +2,42 @@ import mongoose from 'mongoose';
 import { connectToMongoDB } from '../api/src/config/db.ts';
 import Crop from '../api/src/modules/crop/crop.model.ts';
 
+// The crop dropdown lists these categories directly (flat list, no sub-crops).
+const crops = [
+  { name: 'Vegetables', category: 'Vegetables', isActive: true },
+  { name: 'Fruits', category: 'Fruits', isActive: true },
+  { name: 'Rice & Paddy', category: 'Rice & Paddy', isActive: true },
+  { name: 'Pulses', category: 'Pulses', isActive: true },
+  { name: 'Spices', category: 'Spices', isActive: true },
+  { name: 'Oilseeds', category: 'Oilseeds', isActive: true },
+  { name: 'Cereals & Grains', category: 'Cereals & Grains', isActive: true },
+  { name: 'Flowers', category: 'Flowers', isActive: true },
+  { name: 'Herbs', category: 'Herbs', isActive: true },
+  { name: 'Nuts', category: 'Nuts', isActive: true },
+  { name: 'Sugar Crops', category: 'Sugar Crops', isActive: true },
+  { name: 'Other Crops', category: 'Other Crops', isActive: true },
+];
+
 async function seedCrops() {
   await connectToMongoDB();
 
-  const count = await Crop.countDocuments();
+  let inserted = 0;
 
-  if (count > 0) {
-    console.log(`Crops already exist (${count}). Skipping seed.`);
-    await mongoose.disconnect();
-    return;
+  for (const crop of crops) {
+    const result = await Crop.updateOne(
+      { name: crop.name },
+      { $setOnInsert: crop },
+      { upsert: true },
+    );
+
+    if (result.upsertedCount > 0) {
+      inserted += 1;
+    }
   }
 
-  const crops = await Crop.insertMany([
-    {
-      name: 'Himsagar Mango',
-      category: 'Fruit',
-      season: 'Summer',
-      description: 'Sweet, fiberless Himsagar mangoes from Rajshahi orchards.',
-      isActive: true,
-    },
-    {
-      name: 'Lychee',
-      category: 'Fruit',
-      season: 'Summer',
-      description: 'Juicy Bombai lychees freshly picked from Dinajpur.',
-      isActive: true,
-    },
-    {
-      name: 'Chinigura Rice',
-      category: 'Rice & Grain',
-      season: 'Year-round',
-      description: 'Aromatic Chinigura rice, freshly milled for everyday meals.',
-      isActive: true,
-    },
-  ]);
-
-  console.log(`Inserted ${crops.length} crops.`);
+  console.log(
+    `Seed complete: ${inserted} inserted, ${crops.length - inserted} already existed.`,
+  );
   await mongoose.disconnect();
 }
 

@@ -1,37 +1,23 @@
-import type { Types } from 'mongoose';
 import Batch from './batch.model.ts';
 import Crop from '../crop/crop.model.ts';
 import Order from '../order/order.model.ts';
+import User from '../user/user.model.ts';
 
-export type CropCategory =
-  | 'Fruit'
-  | 'Vegetable'
-  | 'Rice & Grain'
-  | 'Fish'
-  | 'Honey & Dairy'
-  | 'Spice';
-
-type BatchData = {
-  cropId: Types.ObjectId | string;
-  cropName: string;
-  category: CropCategory;
-  title: string;
+export type UpdateBatchData = {
+  cropId?: string;
+  title?: string;
   description?: string;
   image?: string;
-  district: string;
-  harvestDate: Date | string;
-  totalKg: number;
-  pricePerKg: number;
-  minOrderKg: number;
-  deliveryCharge?: number;
-  operatorName: string;
-  operatorEmail: string;
-  farmName: string;
+  district?: string;
+  harvestDate?: Date | string;
+  totalKg?: number | string;
+  pricePerKg?: number | string;
+  minOrderKg?: number | string;
+  deliveryCharge?: number | string | null;
 };
 
-type CreateBatchData = {
-  cropName: string;
-  category?: CropCategory;
+export type CreateBatchData = {
+  cropId: string;
   title: string;
   description?: string;
   image?: string;
@@ -41,224 +27,8 @@ type CreateBatchData = {
   pricePerKg: number | string;
   minOrderKg: number | string;
   deliveryCharge?: number | string | null;
-  operatorName: string;
   operatorEmail: string;
-  farmName: string;
 };
-
-const CROP_CATEGORY_KEYWORDS: {
-  category: CropCategory;
-  keywords: string[];
-}[] = [
-  {
-    category: 'Fruit',
-    keywords: [
-      'fruit',
-      'aam',
-      'mango',
-      'banana',
-      'lychee',
-      'litchi',
-      'jackfruit',
-      'guava',
-      'papaya',
-      'pineapple',
-      'orange',
-      'kamola',
-      'apple',
-      'grape',
-      'watermelon',
-      'melon',
-      'coconut',
-      'date',
-      'plum',
-      'pear',
-      'peach',
-      'pomegranate',
-      'strawberry',
-      'berry',
-      'berries',
-      'lemon',
-      'lime',
-      'sapota',
-      'starfruit',
-      'dragonfruit',
-      'dragon fruit',
-      'custard apple',
-      'wood apple',
-      'elephant apple',
-      'hog plum',
-      'amla',
-      'olive',
-      'kiwi',
-      'cherry',
-      'fig',
-      'avocado',
-      'passionfruit',
-      'passion fruit',
-      'tangerine',
-      'mandarin',
-      'pomelo',
-      'grapefruit',
-      'honeydew',
-    ],
-  },
-  {
-    category: 'Rice & Grain',
-    keywords: [
-      'rice',
-      'paddy',
-      'grain',
-      'wheat',
-      'maize',
-      'corn',
-      'barley',
-      'oat',
-      'millet',
-      'sorghum',
-      'quinoa',
-      'buckwheat',
-      'lentil',
-      'pulse',
-      'dal',
-      'chickpea',
-      'gram',
-      'mung',
-      'masoor',
-      'sesame',
-      'peanut',
-      'groundnut',
-      'basmati',
-      'chinigura',
-      'flour',
-    ],
-  },
-  {
-    category: 'Fish',
-    keywords: [
-      'fish',
-      'rui',
-      'katla',
-      'ilish',
-      'hilsa',
-      'hilsha',
-      'prawn',
-      'shrimp',
-      'crab',
-      'tilapia',
-      'pangas',
-      'pangash',
-      'koi',
-      'magur',
-      'sing',
-      'bata',
-      'mola',
-      'sardine',
-      'mackerel',
-      'tuna',
-      'salmon',
-      'carp',
-      'catfish',
-      'shellfish',
-      'lobster',
-      'squid',
-    ],
-  },
-  {
-    category: 'Honey & Dairy',
-    keywords: [
-      'honey',
-      'milk',
-      'dairy',
-      'curd',
-      'yogurt',
-      'yoghurt',
-      'cheese',
-      'butter',
-      'ghee',
-      'cream',
-      'paneer',
-      'lassi',
-      'buttermilk',
-      'khoya',
-      'condensed milk',
-    ],
-  },
-  {
-    category: 'Vegetable',
-    keywords: [
-      'vegetable',
-      'potato',
-      'tomato',
-      'onion',
-      'brinjal',
-      'eggplant',
-      'aubergine',
-      'cucumber',
-      'pumpkin',
-      'carrot',
-      'radish',
-      'cabbage',
-      'cauliflower',
-      'spinach',
-      'okra',
-      'lady finger',
-      'bean',
-      'pea',
-      'capsicum',
-      'bell pepper',
-      'gourd',
-      'sweet potato',
-      'beetroot',
-      'beet',
-      'turnip',
-      'broccoli',
-      'lettuce',
-      'celery',
-      'leek',
-      'spring onion',
-      'greens',
-      'leafy',
-    ],
-  },
-  {
-    category: 'Spice',
-    keywords: [
-      'spice',
-      'chili',
-      'chilli',
-      'chillies',
-      'turmeric',
-      'cumin',
-      'coriander',
-      'cardamom',
-      'cinnamon',
-      'clove',
-      'nutmeg',
-      'mace',
-      'bay leaf',
-      'fenugreek',
-      'mustard',
-      'nigella',
-      'kalonji',
-      'saffron',
-      'paprika',
-      'pepper',
-      'peppercorn',
-      'ginger',
-      'garlic',
-      'anise',
-      'fennel',
-      'ajwain',
-      'tamarind',
-      'asafoetida',
-      'oregano',
-      'thyme',
-      'rosemary',
-      'curry leaf',
-    ],
-  },
-];
 
 export class BatchValidationError extends Error {
   constructor(message: string) {
@@ -270,65 +40,6 @@ export class BatchValidationError extends Error {
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
-
-export function getCategoryFromCropName(cropName: string, existingCrop: any | null): CropCategory {
-  // If a crop with this name already exists, always use its stored category
-  if (existingCrop && existingCrop.category) {
-    return existingCrop.category;
-  }
-
-  const normalized = cropName.trim().toLowerCase();
-
-  for (const { category, keywords } of CROP_CATEGORY_KEYWORDS) {
-    for (const keyword of keywords) {
-      const pattern = new RegExp(
-        `\\b${escapeRegExp(keyword)}(?:e|s)?\\b`,
-        'i',
-      );
-      if (pattern.test(normalized)) {
-        return category;
-      }
-    }
-  }
-
-  // No keyword matched - category is unknown for a new crop
-  throw new BatchValidationError('Category is required for a new crop');
-}
-
-function findCropByName(name: string) {
-  return Crop.findOne({
-    name: { $regex: `^${escapeRegExp(name)}$`, $options: 'i' },
-  });
-}
-
-function isDuplicateKeyError(error: unknown): boolean {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'code' in error &&
-    (error as { code?: unknown }).code === 11000
-  );
-}
-
-async function resolveCropByName(rawCropName: unknown) {
-  const cropName = typeof rawCropName === 'string' ? rawCropName.trim() : '';
-
-  if (!cropName) {
-    throw new BatchValidationError('Crop name is required');
-  }
-
-  const existing = await findCropByName(cropName);
-  if (existing) {
-    return existing;
-  }
-
-  // For a new crop, we need to determine the category.
-  // If the operator provided a category in the form data, use it.
-  // Otherwise, we cannot silently assign 'Fruit' - must ask operator.
-  // The caller (createBatch) must provide category when creating a new crop.
-  throw new BatchValidationError('Category is required for a new crop');
-}
-
 function toNumber(value: unknown): number {
   if (value === undefined || value === null) {
     return Number.NaN;
@@ -348,6 +59,7 @@ export type OpenBatchQuery = {
   sort?: string;
   page?: number;
   limit?: number;
+  inStock?: boolean;
 };
 
 export type OpenBatchListResult = {
@@ -370,8 +82,13 @@ export async function listOpenBatches(
 ): Promise<OpenBatchListResult> {
   const filter: Record<string, unknown> = {
     status: 'open',
-    availableKg: { $gt: 0 },
   };
+
+  // The public /batches page shows every open batch, including sold-out ones.
+  // The home page requests inStock=true so it only features orderable harvests.
+  if (query.inStock) {
+    filter.availableKg = { $gt: 0 };
+  }
 
   const search = query.search?.trim();
   if (search) {
@@ -425,29 +142,85 @@ export async function getBatchById(id: string) {
 }
 
 export async function createBatch(data: CreateBatchData) {
-  const cropName = data.cropName.trim();
+  const cropId = typeof data.cropId === 'string' ? data.cropId.trim() : '';
 
-  // Try to find existing crop first
-  const existingCrop = await Crop.findOne({ name: new RegExp(`^${escapeRegExp(cropName)}$`, 'i') });
+  if (!cropId) {
+    throw new BatchValidationError('Please select a crop');
+  }
 
-  let crop: any;
-  if (existingCrop) {
-    if (existingCrop.isActive === false) {
-      throw new BatchValidationError('Selected crop is inactive');
-    }
-    crop = existingCrop;
-  } else {
-    crop = await Crop.create({
-      name: cropName,
-      category: data.category || getCategoryFromCropName(cropName, null),
-      isActive: true,
-    });
+  let crop;
+  try {
+    crop = await Crop.findById(cropId);
+  } catch {
+    throw new BatchValidationError('Selected crop is invalid');
+  }
+
+  if (!crop) {
+    throw new BatchValidationError('Selected crop was not found');
+  }
+
+  if (crop.isActive === false) {
+    throw new BatchValidationError('Selected crop is inactive');
+  }
+
+  // Operator details always come from the logged-in account, never the request body.
+  const operator = await User.findOne({ email: data.operatorEmail });
+  if (!operator) {
+    throw new BatchValidationError('Operator account not found');
+  }
+
+  const operatorName = (operator.name ?? '').trim();
+  const farmName = (operator.farmName ?? '').trim();
+
+  if (!operatorName) {
+    throw new BatchValidationError('Operator name is missing from your profile');
+  }
+
+  if (!farmName) {
+    throw new BatchValidationError(
+      'Farm name is missing from your profile. Please update your profile first.',
+    );
+  }
+
+  const title = typeof data.title === 'string' ? data.title.trim() : '';
+  if (!title) {
+    throw new BatchValidationError('Title is required');
+  }
+
+  const district =
+    typeof data.district === 'string' ? data.district.trim() : '';
+  if (!district) {
+    throw new BatchValidationError('District is required');
   }
 
   const totalKg = toNumber(data.totalKg);
+  if (!Number.isFinite(totalKg) || totalKg <= 0) {
+    throw new BatchValidationError('Total Kg must be a positive number');
+  }
+
   const pricePerKg = toNumber(data.pricePerKg);
+  if (!Number.isFinite(pricePerKg) || pricePerKg <= 0) {
+    throw new BatchValidationError('Price per Kg must be a positive number');
+  }
+
   const minOrderKg = toNumber(data.minOrderKg);
+  if (!Number.isFinite(minOrderKg) || minOrderKg <= 0) {
+    throw new BatchValidationError('Minimum Order must be a positive number');
+  }
+
+  if (minOrderKg > totalKg) {
+    throw new BatchValidationError(
+      'Minimum Order cannot be greater than Total Kg',
+    );
+  }
+
   const deliveryCharge = toNumber(data.deliveryCharge ?? 0);
+  if (!Number.isFinite(deliveryCharge) || deliveryCharge < 0) {
+    throw new BatchValidationError(
+      'Delivery Charge must be a non-negative number',
+    );
+  }
+
   const harvestDate =
     data.harvestDate === undefined ||
     data.harvestDate === null ||
@@ -455,24 +228,22 @@ export async function createBatch(data: CreateBatchData) {
       ? new Date(Number.NaN)
       : new Date(data.harvestDate);
 
-  if (
-    Number.isFinite(totalKg) &&
-    Number.isFinite(minOrderKg) &&
-    minOrderKg > totalKg
-  ) {
-    throw new BatchValidationError(
-      'minOrderKg cannot be greater than totalKg',
-    );
+  if (Number.isNaN(harvestDate.getTime())) {
+    throw new BatchValidationError('Harvest date is required');
+  }
+
+  if (harvestDate.getTime() <= Date.now()) {
+    throw new BatchValidationError('Harvest date must be a future date');
   }
 
   return Batch.create({
     cropId: crop._id,
     cropName: crop.name,
     category: crop.category,
-    title: data.title,
+    title,
     description: data.description,
     image: data.image,
-    district: data.district,
+    district,
     harvestDate,
     totalKg,
     availableKg: totalKg,
@@ -480,16 +251,16 @@ export async function createBatch(data: CreateBatchData) {
     minOrderKg,
     deliveryCharge,
     status: 'open',
-    operatorName: data.operatorName,
-    operatorEmail: data.operatorEmail,
-    farmName: data.farmName,
+    operatorName,
+    operatorEmail: operator.email,
+    farmName,
   });
 }
 
 export async function updateBatchByOperator(
   id: string,
   operatorEmail: string,
-  data: Partial<BatchData>,
+  data: UpdateBatchData,
 ) {
   const batch = await Batch.findById(id);
 
@@ -602,16 +373,29 @@ export async function updateBatchByOperator(
     update.harvestDate = harvestDate;
   }
 
-  if (data.operatorName !== undefined) {
-    update.operatorName = data.operatorName;
-  }
+  if (data.cropId !== undefined) {
+    const cropId = typeof data.cropId === 'string' ? data.cropId.trim() : '';
 
-  if (data.farmName !== undefined) {
-    update.farmName = data.farmName;
-  }
+    if (!cropId) {
+      return { error: 'invalid_crop' as const };
+    }
 
-  if (data.cropName !== undefined) {
-    const crop = await resolveCropByName(data.cropName);
+    let crop;
+    try {
+      crop = await Crop.findById(cropId);
+    } catch {
+      return { error: 'invalid_crop' as const };
+    }
+
+    if (!crop) {
+      return { error: 'invalid_crop' as const };
+    }
+
+    const isSameCrop = String(crop._id) === String(batch.cropId);
+    if (!isSameCrop && crop.isActive === false) {
+      return { error: 'inactive_crop' as const };
+    }
+
     update.cropId = crop._id;
     update.cropName = crop.name;
     update.category = crop.category;

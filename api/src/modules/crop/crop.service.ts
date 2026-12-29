@@ -4,12 +4,18 @@ import Crop from './crop.model.ts';
 type CropData = {
   name: string;
   category:
-    | 'Fruit'
-    | 'Vegetable'
-    | 'Rice & Grain'
-    | 'Fish'
-    | 'Honey & Dairy'
-    | 'Spice';
+    | 'Vegetables'
+    | 'Fruits'
+    | 'Rice & Paddy'
+    | 'Pulses'
+    | 'Spices'
+    | 'Oilseeds'
+    | 'Cereals & Grains'
+    | 'Flowers'
+    | 'Herbs'
+    | 'Nuts'
+    | 'Sugar Crops'
+    | 'Other Crops';
   image?: string;
   season?: string;
   description?: string;
