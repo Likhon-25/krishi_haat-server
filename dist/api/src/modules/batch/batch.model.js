@@ -1,11 +1,12 @@
 import mongoose from 'mongoose';
+import { CROP_CATEGORIES } from '../crop/crop.constants.js';
 const batchSchema = new mongoose.Schema({
     cropId: { type: mongoose.Schema.Types.ObjectId, ref: 'Crop', required: true },
     cropName: { type: String, required: true },
     category: {
         type: String,
         required: true,
-        enum: ['Fruit', 'Vegetable', 'Rice & Grain', 'Fish', 'Honey & Dairy', 'Spice'],
+        enum: CROP_CATEGORIES,
     },
     title: { type: String, required: true },
     description: { type: String },

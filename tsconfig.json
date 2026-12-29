@@ -5,6 +5,8 @@
     "rewriteRelativeImportExtensions": true,
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
+    "types": ["node"],
+    "typeRoots": ["./node_modules/@types"],
     "rootDir": ".",
     "outDir": "dist",
     "strict": true,

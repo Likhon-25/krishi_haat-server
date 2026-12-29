@@ -1,4 +1,5 @@
 import Batch from '../batch/batch.model.js';
+import { isCropCategory } from './crop.constants.js';
 import { createCrop, deleteCrop, getAllCrops, getCropById, updateCrop, } from './crop.service.js';
 export async function listCrops(req, res) {
     const crops = await getAllCrops();
@@ -30,14 +31,29 @@ function isDuplicateError(error) {
 }
 export async function createCropHandler(req, res) {
     try {
+        // The crops collection holds only the fixed category list (name == category).
+        // Child crops such as "Potato" or "Mango" are not allowed; the product name
+        // goes into the batch title instead.
         const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
         if (!name) {
-            res.status(400).json({ message: 'Crop name is required' });
+            res.status(400).json({ message: 'Category name is required' });
+            return;
+        }
+        if (!isCropCategory(name)) {
+            res.status(400).json({
+                message: 'Crops can only be one of the fixed categories. Choose a category instead of a product name.',
+            });
+            return;
+        }
+        if (req.body?.category !== undefined && req.body.category !== name) {
+            res.status(400).json({
+                message: 'The crop category must match its name',
+            });
             return;
         }
         const crop = await createCrop({
             name,
-            category: req.body.category,
+            category: name,
             image: typeof req.body.image === 'string' ? req.body.image.trim() || undefined : undefined,
             season: typeof req.body.season === 'string' ? req.body.season.trim() || undefined : undefined,
             description: typeof req.body.description === 'string'
@@ -60,18 +76,26 @@ export async function createCropHandler(req, res) {
 export async function updateCropHandler(req, res) {
     try {
         const id = req.params.id;
+        const existing = await getCropById(id);
+        if (!existing) {
+            res.status(404).json({ message: 'Crop not found' });
+            return;
+        }
+        if (typeof req.body?.name === 'string' && req.body.name.trim() !== existing.name) {
+            res.status(400).json({
+                message: 'Category entries cannot be renamed. Create a batch with the right category instead.',
+            });
+            return;
+        }
+        if (typeof req.body?.category === 'string' &&
+            req.body.category !== existing.category) {
+            res.status(400).json({
+                message: 'Category entries cannot be moved to another category.',
+            });
+            return;
+        }
+        // Only descriptive fields can be edited; name and category are fixed.
         const updates = {};
-        if (typeof req.body?.name === 'string') {
-            const name = req.body.name.trim();
-            if (!name) {
-                res.status(400).json({ message: 'Crop name is required' });
-                return;
-            }
-            updates.name = name;
-        }
-        if (typeof req.body?.category === 'string') {
-            updates.category = req.body.category;
-        }
         if (typeof req.body?.season === 'string') {
             updates.season = req.body.season.trim();
         }

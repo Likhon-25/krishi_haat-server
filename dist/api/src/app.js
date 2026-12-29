@@ -10,6 +10,7 @@ import adminRouter from './modules/admin/admin.route.js';
 import operatorRouter from './modules/operator/operator.route.js';
 import paymentRouter from './modules/payment/payment.route.js';
 import aiRouter from './modules/ai/ai.route.js';
+import statsRouter from './modules/stats/stats.route.js';
 const require = createRequire(import.meta.url);
 const cors = require('cors');
 const app = express();
@@ -28,6 +29,7 @@ app.use('/api/admin', adminRouter);
 app.use('/api/operator', operatorRouter);
 app.use('/api/payments', paymentRouter);
 app.use('/api/ai', aiRouter);
+app.use('/api/stats', statsRouter);
 app.use((error, req, res, next) => {
     if (res.headersSent) {
         next(error);

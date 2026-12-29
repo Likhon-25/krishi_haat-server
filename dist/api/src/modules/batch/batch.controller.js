@@ -58,6 +58,7 @@ export async function listBatches(req, res) {
             sort: getQueryString(req.query.sort),
             page: getQueryPositiveInt(req.query.page, 1),
             limit: getQueryPositiveInt(req.query.limit, 9),
+            inStock: getQueryString(req.query.inStock) === 'true',
         });
         res.status(200).json(result);
     }
@@ -85,6 +86,30 @@ export async function getBatch(req, res) {
         res.status(404).json({ message: 'Batch not found' });
     }
 }
+// Only these fields may come from the client. Operator details (name, email,
+// farm name) are never accepted from the request body.
+const EDITABLE_BATCH_FIELDS = [
+    'cropId',
+    'title',
+    'description',
+    'image',
+    'district',
+    'harvestDate',
+    'totalKg',
+    'pricePerKg',
+    'minOrderKg',
+    'deliveryCharge',
+];
+function pickBatchFields(body) {
+    const source = (body ?? {});
+    const picked = {};
+    for (const key of EDITABLE_BATCH_FIELDS) {
+        if (Object.prototype.hasOwnProperty.call(source, key) && source[key] !== undefined) {
+            picked[key] = source[key];
+        }
+    }
+    return picked;
+}
 function isBatchInputError(error) {
     return (error instanceof BatchValidationError ||
         error instanceof mongoose.Error.ValidationError ||
@@ -93,12 +118,16 @@ function isBatchInputError(error) {
 export async function createBatchHandler(req, res) {
     try {
         const batch = await createBatch({
-            ...req.body,
+            ...pickBatchFields(req.body),
             operatorEmail: res.locals.email,
         });
         res.status(201).json(batch);
     }
     catch (error) {
+        if (error instanceof BatchValidationError) {
+            res.status(400).json({ message: error.message });
+            return;
+        }
         console.error('Create batch failed:', error);
         if (isBatchInputError(error)) {
             res.status(400).json({
@@ -114,7 +143,7 @@ export async function updateBatchHandler(req, res) {
     const id = req.params.id;
     const operatorEmail = res.locals.email;
     try {
-        const result = await updateBatchByOperator(id, operatorEmail, req.body);
+        const result = await updateBatchByOperator(id, operatorEmail, pickBatchFields(req.body));
         if ('error' in result) {
             if (result.error === 'not_found') {
                 res.status(404).json({ message: 'Batch not found' });
@@ -134,6 +163,8 @@ export async function updateBatchHandler(req, res) {
                 invalid_title: 'Title is required',
                 invalid_district: 'District is required',
                 invalid_harvest_date: 'Harvest Date is invalid',
+                invalid_crop: 'Selected crop was not found',
+                inactive_crop: 'Selected crop is inactive',
             };
             res.status(400).json({
                 message: errorMessages[result.error ?? 'unknown'] ?? 'Invalid batch data',
@@ -143,6 +174,10 @@ export async function updateBatchHandler(req, res) {
         res.status(200).json(result.batch);
     }
     catch (error) {
+        if (error instanceof BatchValidationError) {
+            res.status(400).json({ message: error.message });
+            return;
+        }
         if (isBatchInputError(error)) {
             res.status(400).json({
                 message: 'Invalid batch data',
